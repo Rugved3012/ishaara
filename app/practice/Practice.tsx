@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import CameraStage from "@/components/CameraStage";
-import HandSkeleton from "@/components/HandSkeleton";
+import HandSkeleton, { FingerLegend } from "@/components/HandSkeleton";
 import { GuessBars, TipList } from "@/components/ModelReadout";
 import type { Hand } from "@/lib/features";
 import { coach, type Tip } from "@/lib/feedback";
@@ -172,6 +172,8 @@ export default function Practice({ signs }: { signs: SignInfo[] }) {
 
   const known = mastered(progress);
   const passed = phase === "passed";
+  // Pick out the finger the top tip is about, in the drawing and the legend.
+  const focus = !passed ? (tips.find((t) => t.finger !== undefined)?.finger ?? null) : null;
 
   return (
     <>
@@ -193,8 +195,8 @@ export default function Practice({ signs }: { signs: SignInfo[] }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div>
           <CameraStage onFrame={onFrame} startLabel="Turn on camera to practise" onStart={ensureModel}>
-            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-paper/95 py-1 pl-1.5 pr-4 text-neel">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-haldi font-display text-2xl font-bold">{sign.id}</span>
+            <div className="pointer-events-none absolute left-4 top-4 flex items-center gap-2.5 rounded-full bg-paper/95 py-1 pl-1.5 pr-4 text-neel shadow-sm">
+              <span className="glyph flex h-9 min-w-9 items-center justify-center rounded-full bg-neel px-1.5 pt-0.5 text-xl text-paper">{sign.id}</span>
               <span className="text-sm font-medium">Show {name}</span>
             </div>
             {passed && (
@@ -218,16 +220,19 @@ export default function Practice({ signs }: { signs: SignInfo[] }) {
           <p className="sr-only" aria-live="polite">{announce}</p>
         </div>
 
-        <aside className="flex flex-col gap-5 rounded-[28px] bg-mist p-5 sm:p-6" aria-label={`Target sign: ${name}`}>
-          <div className="flex items-center gap-5">
-            <div className="shrink-0 rounded-3xl bg-neel p-3">
-              <HandSkeleton hands={sign.reference} tone="light" className="h-36 w-36 sm:h-40 sm:w-40" title={`Hand shape for ${name}`} />
+        <aside className="flex flex-col gap-5 rounded-[28px] border border-line bg-white p-5 sm:p-6" aria-label={`Target sign: ${name}`}>
+          <div>
+            <div className="flex items-center gap-5">
+              <div className="plate shrink-0 rounded-2xl border border-line p-2">
+                <HandSkeleton hands={sign.reference} focus={focus} className="h-36 w-36 sm:h-40 sm:w-40" title={`Hand shape for ${name}`} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-slate">Show the sign for</p>
+                <p className="glyph mt-2 text-[5.5rem] text-neel">{sign.id}</p>
+                <p className="mt-2 text-sm text-slate">{sign.hands === 2 ? "Both hands" : "One hand"}</p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-slate">Show the sign for</p>
-              <p className="font-display text-[5.5rem] font-extrabold leading-[0.9]">{sign.id}</p>
-              <p className="mt-1 text-sm text-slate">{sign.hands === 2 ? "Both hands" : "One hand"}</p>
-            </div>
+            <FingerLegend className="mt-3" focus={focus} />
           </div>
 
           <div className="min-h-[7.5rem]">
@@ -272,11 +277,11 @@ export default function Practice({ signs }: { signs: SignInfo[] }) {
           <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-5 text-center">
             <div>
               <dt className="text-sm text-slate">In a row</dt>
-              <dd className="text-3xl font-semibold">{streak}</dd>
+              <dd className="font-display text-3xl font-semibold">{streak}</dd>
             </div>
             <div>
               <dt className="text-sm text-slate">Signs you know</dt>
-              <dd className="text-3xl font-semibold">
+              <dd className="font-display text-3xl font-semibold">
                 {known}
                 <span className="text-lg font-semibold text-slate">/{signs.length}</span>
               </dd>

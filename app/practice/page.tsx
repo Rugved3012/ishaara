@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <h1 className="text-4xl font-extrabold">Practise</h1>
+      <h1 className="text-[2.8rem] font-bold tracking-[-0.025em]">Practise</h1>
       <p className="mt-3 max-w-[40rem] text-lg text-slate">
         Make the sign and hold it steady. Signs you find hard come back sooner; signs you know wait longer.
       </p>

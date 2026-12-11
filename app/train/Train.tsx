@@ -214,7 +214,7 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
     <div className="mt-8 space-y-10">
       {/* Step 1: record */}
       <section aria-labelledby="rec-h">
-        <h2 id="rec-h" className="text-2xl font-bold">Record your signs</h2>
+        <h2 id="rec-h" className="text-2xl">Record your signs</h2>
         <p className="mt-2 max-w-[42rem] text-slate">
           Pick a sign, press record and hold the sign while Ishaara takes {PER_TAKE} snapshots of your hand. Move a little
           as you go: closer, further, slightly turned. Start with the signs Practise finds hard to read.
@@ -248,13 +248,13 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
             </p>
           </div>
 
-          <div className="flex flex-col gap-5 rounded-[28px] bg-mist p-5 sm:p-6">
+          <div className="flex flex-col gap-5 rounded-[28px] border border-line bg-white p-5 sm:p-6">
             <div className="flex items-center gap-5">
-              <div className="shrink-0 rounded-3xl bg-neel p-3">
-                <HandSkeleton hands={sign.reference} tone="light" className="h-32 w-32" title={`Hand shape for ${sign.id}`} />
+              <div className="plate shrink-0 rounded-2xl border border-line p-2">
+                <HandSkeleton hands={sign.reference} className="h-32 w-32" title={`Hand shape for ${sign.id}`} />
               </div>
               <div>
-                <p className="font-display text-[4.5rem] font-extrabold leading-[0.9]">{sign.id}</p>
+                <p className="glyph text-[4.5rem] text-neel">{sign.id}</p>
                 <p className="mt-1 text-slate">
                   {counts[selected] ?? 0} of {MAX_PER_SIGN} samples saved
                 </p>
@@ -328,7 +328,7 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
 
       {/* Step 2: train */}
       <section aria-labelledby="train-h" className="rounded-[28px] border border-line bg-white p-5 sm:p-8">
-        <h2 id="train-h" className="text-2xl font-bold">Train your model</h2>
+        <h2 id="train-h" className="text-2xl">Train your model</h2>
         <p className="mt-2 max-w-[44rem] text-slate">
           Ishaara keeps the part of the model that understands hand shapes and retrains only the last layer, the part
           that decides which sign it is, on your samples. A few reference examples of every sign go in too, so it
@@ -339,7 +339,7 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
           <button
             onClick={train}
             disabled={training || total < MIN_SAMPLES || busy}
-            className="rounded-full bg-haldi px-6 py-2.5 font-display text-lg font-semibold text-neel hover:bg-[#ffc623] disabled:opacity-50"
+            className="rounded-full bg-neel px-6 py-2.5 font-display text-lg font-semibold text-paper hover:bg-neel-soft disabled:opacity-50"
           >
             {training ? `Training… ${lastEpoch?.epoch ?? 0} of ${EPOCHS}` : meta ? "Train again" : "Train my model"}
           </button>
@@ -401,7 +401,7 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
       {/* Step 3: use, export, delete */}
       <section aria-labelledby="use-h" className="grid gap-6 md:grid-cols-2">
         <div className="rounded-[28px] bg-mist p-5 sm:p-6">
-          <h2 id="use-h" className="text-xl font-bold">Use your model</h2>
+          <h2 id="use-h" className="text-xl">Use your model</h2>
           <div className="mt-3 flex items-center justify-between gap-4">
             <span id="use-label" className="text-slate">Use my model in Practise and Spell</span>
             <button
@@ -422,7 +422,7 @@ export default function Train({ signs }: { signs: SignInfo[] }) {
           </p>
         </div>
         <div className="rounded-[28px] bg-mist p-5 sm:p-6">
-          <h2 className="text-xl font-bold">Your data</h2>
+          <h2 className="text-xl">Your data</h2>
           <p className="mt-2 text-sm text-slate">
             Samples are hand-joint positions, not pictures, and they stay in this browser. Download them to keep a copy,
             or delete them at any time.

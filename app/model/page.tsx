@@ -30,13 +30,13 @@ export default function ModelPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <h1 className="text-4xl font-extrabold">How Ishaara works</h1>
+      <h1 className="text-[2.8rem] font-bold tracking-[-0.025em]">How Ishaara works</h1>
       <p className="mt-3 max-w-[42rem] text-lg text-slate">
         Everything below runs in your browser, about 30 times a second. Your video is never sent anywhere.
       </p>
 
       <section className="mt-10" aria-labelledby="steps-h">
-        <h2 id="steps-h" className="text-2xl font-bold">From camera to sign</h2>
+        <h2 id="steps-h" className="text-2xl">From camera to sign</h2>
         <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <ol className="space-y-5">
             {[
@@ -46,7 +46,7 @@ export default function ModelPage() {
               ["Steady it and coach", "Guesses are averaged over a few frames so they don't flicker. Separately, the bend of each finger is compared with the training images to give tips like “curl your index finger more”."],
             ].map(([t, d], i) => (
               <li key={t} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-haldi font-display text-xl font-bold text-neel" aria-hidden="true">
+                <span className="glyph pt-1 text-[2.6rem] text-neel/20" aria-hidden="true">
                   {i + 1}
                 </span>
                 <div>
@@ -57,16 +57,16 @@ export default function ModelPage() {
             ))}
           </ol>
           {sample && (
-            <figure className="m-0 self-start rounded-[28px] bg-neel p-5">
-              <HandSkeleton hands={sample.reference} tone="light" className="aspect-square w-full" title="The 21 tracked joints on each hand, signing A" />
-              <figcaption className="mt-3 text-sm text-paper/85">The 21 joints the tracker finds on each hand, here signing A.</figcaption>
+            <figure className="plate lift m-0 self-start rounded-[28px] border border-line p-5">
+              <HandSkeleton hands={sample.reference} points className="aspect-square w-full" title="The 21 tracked joints on each hand, signing A" />
+              <figcaption className="mt-3 border-t border-line pt-3 text-sm text-slate">The 21 joints the tracker finds on each hand (dark dots), here signing A.</figcaption>
             </figure>
           )}
         </div>
       </section>
 
       <section className="mt-14" aria-labelledby="data-h">
-        <h2 id="data-h" className="text-2xl font-bold">The training data</h2>
+        <h2 id="data-h" className="text-2xl">The training data</h2>
         <dl className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             ["Images", fmt(m.dataset.images)],
@@ -89,7 +89,7 @@ export default function ModelPage() {
       </section>
 
       <section className="mt-14" aria-labelledby="curves-h">
-        <h2 id="curves-h" className="text-2xl font-bold">Training</h2>
+        <h2 id="curves-h" className="text-2xl">Training</h2>
         <p className="mt-2 max-w-[44rem] text-slate">
           The network trained for {m.model.epochs} passes over the data and stopped when validation accuracy stopped
           improving. Most of the learning happens in the first pass.
@@ -100,7 +100,7 @@ export default function ModelPage() {
       </section>
 
       <section className="mt-14" aria-labelledby="mistakes-h">
-        <h2 id="mistakes-h" className="text-2xl font-bold">Every mistake on the test set</h2>
+        <h2 id="mistakes-h" className="text-2xl">Every mistake on the test set</h2>
         <p className="mt-2 max-w-[44rem] text-slate">
           {wrong} wrong out of {fmt(testTotal)} test images.{" "}
           {imperfect.length > 0 &&
@@ -129,9 +129,9 @@ export default function ModelPage() {
             <figure className="m-0 rounded-[28px] bg-mist p-5">
               <div className="grid grid-cols-2 gap-4">
                 {pair.map((s) => (
-                  <div key={s!.id} className="rounded-2xl bg-white p-3 text-center">
+                  <div key={s!.id} className="plate rounded-2xl border border-line p-3">
                     <HandSkeleton hands={s!.reference} className="aspect-square w-full" title={`Hand shape for ${s!.id}`} />
-                    <p className="font-display text-3xl font-bold">{s!.id}</p>
+                    <p className="glyph px-1 text-3xl text-neel">{s!.id}</p>
                   </div>
                 ))}
               </div>
@@ -145,7 +145,7 @@ export default function ModelPage() {
       </section>
 
       <section className="mt-14 rounded-[28px] bg-haldi-soft p-6 sm:p-8" aria-labelledby="limits-h">
-        <h2 id="limits-h" className="text-2xl font-bold">What that {pct(m.testAccuracy)} doesn&apos;t tell you</h2>
+        <h2 id="limits-h" className="text-2xl">What that {pct(m.testAccuracy)} doesn&apos;t tell you</h2>
         <ul className="mt-4 max-w-[46rem] list-disc space-y-3 pl-5 text-neel">
           <li>
             The dataset was recorded by only a few people, and many images are near-identical frames. Test images look a lot
@@ -170,7 +170,7 @@ export default function ModelPage() {
       </section>
 
       <section className="mt-14" aria-labelledby="credits-h">
-        <h2 id="credits-h" className="text-2xl font-bold">Credits and sources</h2>
+        <h2 id="credits-h" className="text-2xl">Credits and sources</h2>
         <dl className="mt-4 grid max-w-[52rem] gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-4">
             <dt className="font-semibold">Images</dt>

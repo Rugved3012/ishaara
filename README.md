@@ -78,7 +78,7 @@ This writes `isl-mlp.json`, `signs.json`, `anchors.json` and `metrics.json` into
   non-commercial learning project. We plan to replace it with signing recorded with consent.
 - **Hand tracking:** [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) by
   Google, Apache 2.0. The WASM runtime is copied into `public/mediapipe/wasm` from `@mediapipe/tasks-vision`.
-- **Fonts:** Baloo 2 and Mukta (SIL Open Font Licence).
+- **Fonts:** Anek Latin and Mukta (SIL Open Font Licence).
 
 Ishaara is a practice aid built by learners. It doesn't replace learning from Deaf teachers and the ISL
 community.

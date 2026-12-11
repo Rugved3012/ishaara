@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import HandSkeleton, { fitFrame } from "./HandSkeleton";
+import HandSkeleton, { FingerLegend, fitFrame } from "./HandSkeleton";
 import type { Hand } from "@/lib/features";
 
 type Pose = { id: string; hands: Hand[] };
@@ -24,7 +24,7 @@ function mix(a: Hand[], b: Hand[], t: number): Hand[] {
   for (let k = 0; k < n; k++) {
     const ha = a[k] ?? a[a.length - 1];
     const hb = b[k] ?? b[b.length - 1];
-    out.push(ha.map((p, i) => [lerp(p[0], hb[i][0], t), lerp(p[1], hb[i][1], t), 0] as [number, number, number]));
+    out.push(ha.map((p, i) => [lerp(p[0], hb[i][0], t), lerp(p[1], hb[i][1], t), lerp(p[2], hb[i][2], t)] as [number, number, number]));
   }
   return out;
 }
@@ -72,24 +72,25 @@ export default function HeroSpeller({ word, poses }: { word: string; poses: Reco
   const frame = state.t >= 1 ? fb : { cx: lerp(fa.cx, fb.cx, t), cy: lerp(fa.cy, fb.cy, t), size: lerp(fa.size, fb.size, t) };
 
   return (
-    <figure className="relative flex h-full flex-col overflow-hidden rounded-[32px] bg-neel p-6 text-paper sm:p-8">
-      <div className="relative mx-auto aspect-square w-full max-w-[420px]">
-        <HandSkeleton hands={hands} frame={frame} tone="light" strokeScale={1.25} title={`Hand fingerspelling ${cur.id}`} />
+    <figure className="plate lift relative flex h-full flex-col rounded-[32px] border border-line p-6 sm:p-8">
+      <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+        <HandSkeleton hands={hands} frame={frame} strokeScale={1.1} title={`Hand fingerspelling ${cur.id}`} />
       </div>
-      <div className="mt-4 flex justify-center gap-1.5 sm:gap-2" aria-hidden="true">
+      <div className="mt-3 flex items-end justify-center gap-2.5 sm:gap-3.5" aria-hidden="true">
         {seq.map((p, k) => (
           <span
             key={k}
-            className={`grid h-11 w-9 place-items-center rounded-xl font-display text-2xl font-bold transition-colors sm:h-12 sm:w-10 ${
-              k === state.i ? "bg-haldi text-neel" : k < state.i ? "text-paper" : "text-paper/40"
+            className={`glyph text-[2rem] transition-colors duration-300 sm:text-[2.5rem] ${
+              k === state.i ? "text-neel" : k < state.i ? "text-neel/40" : "text-neel/15"
             }`}
           >
             {p.id}
           </span>
         ))}
       </div>
-      <figcaption className="mt-4 text-center text-sm text-paper/75">
-        &ldquo;Ishaara&rdquo; fingerspelled in ISL. Each pose is a real hand from our training data.
+      <figcaption className="mt-6 flex flex-col items-center gap-3 border-t border-line pt-4 text-center text-sm text-slate">
+        <FingerLegend className="justify-center" />
+        <span>&ldquo;Ishaara&rdquo; fingerspelled in ISL. Each pose is a real hand from our training data.</span>
       </figcaption>
     </figure>
   );

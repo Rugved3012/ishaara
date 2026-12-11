@@ -18,9 +18,9 @@ export default function Nav() {
   const isActive = (href: string) => path === href || path.startsWith(href + "/");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-md">
       <nav className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3" aria-label="Main">
-        <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-neel" onClick={() => setOpen(false)}>
+        <Link href="/" className="flex items-center gap-2 font-display text-[1.35rem] font-bold tracking-[-0.02em] text-neel" onClick={() => setOpen(false)}>
           <Logo />
           Ishaara
         </Link>
@@ -78,15 +78,20 @@ export default function Nav() {
 }
 
 function Logo() {
-  // Five fingertips over a palm: the hand-landmark dots that the whole app is built on.
+  // Five fingers in the five finger colours used across the app, over a palm.
+  const fingers: [string, string][] = [
+    ["M9 23 L5.5 15", "#e5631c"],
+    ["M11.5 19 L10 7", "#257de0"],
+    ["M14.5 19 L14.5 5", "#00a888"],
+    ["M17.5 19 L19 7", "#6a4ce2"],
+    ["M20 20 L23 11.5", "#e24d8b"],
+  ];
   return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-      <path d="M8 24 L6 15 M11 23 L10 8 M14 23 L14 6 M17 23 L18 8 M20 24 L23 13" stroke="#1c2566" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="6" cy="15" r="2.6" fill="#f2b300" />
-      <circle cx="10" cy="8" r="2.6" fill="#f2b300" />
-      <circle cx="14" cy="6" r="2.6" fill="#f2b300" />
-      <circle cx="18" cy="8" r="2.6" fill="#f2b300" />
-      <circle cx="23" cy="13" r="2.6" fill="#f2b300" />
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" strokeLinecap="round">
+      <path d="M9.5 18 L20.5 18 L19 24.5 L11 24.5 Z" fill="#1c2566" stroke="#1c2566" strokeWidth="3" strokeLinejoin="round" />
+      {fingers.map(([d, c]) => (
+        <path key={c} d={d} stroke={c} strokeWidth="3" />
+      ))}
     </svg>
   );
 }

@@ -1,5 +1,6 @@
 import type { Guess } from "@/lib/recognizer";
 import type { Tip } from "@/lib/feedback";
+import { FINGER_STYLES } from "@/lib/fingers";
 
 /** The model's top three guesses for the current frame, as bars. */
 export function GuessBars({ top, target, label = "What the model sees" }: { top: Guess[]; target?: string; label?: string }) {
@@ -35,15 +36,26 @@ export function GuessBars({ top, target, label = "What the model sees" }: { top:
 
 const DOT: Record<Tip["level"], string> = { good: "bg-leaf", tip: "bg-haldi", warn: "bg-sindoor" };
 
+/** Coaching tips. A tip about one finger carries that finger's colour, matching the drawing. */
 export function TipList({ tips }: { tips: Tip[] }) {
   return (
     <ul className="space-y-2">
-      {tips.map((t) => (
-        <li key={t.text} className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3 text-neel">
-          <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${DOT[t.level]}`} aria-hidden="true" />
-          <span>{t.text}</span>
-        </li>
-      ))}
+      {tips.map((t) => {
+        const f = t.finger !== undefined ? FINGER_STYLES[t.finger] : null;
+        return (
+          <li key={t.text} className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-neel">
+            {f ? (
+              <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-mist py-0.5 pl-2 pr-2.5 text-sm font-semibold text-neel">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: f.color }} aria-hidden="true" />
+                {f.name}
+              </span>
+            ) : (
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[t.level]}`} aria-hidden="true" />
+            )}
+            <span>{t.text}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

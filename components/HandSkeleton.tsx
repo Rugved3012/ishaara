@@ -1,4 +1,5 @@
-import { HAND_CONNECTIONS, PALM, type Hand } from "@/lib/features";
+import { PALM, type Hand } from "@/lib/features";
+import { FINGER_STYLES } from "@/lib/fingers";
 
 type Props = {
   hands: Hand[];
@@ -8,11 +9,14 @@ type Props = {
   title?: string;
   /** Fixed frame in hand units, so animations don't jump as the bounding box changes. */
   frame?: { cx: number; cy: number; size: number };
-  tone?: "ink" | "light";
+  /** Colour behind the drawing. Fingers are cut out of each other with it, so overlaps stay readable. */
+  surface?: string;
+  /** Finger to pick out (0 thumb .. 4 pinky); the others fade back. */
+  focus?: number | null;
   strokeScale?: number;
+  /** Also mark all 21 tracked points. */
+  points?: boolean;
 };
-
-const TIPS = new Set([4, 8, 12, 16, 20]);
 
 export function fitFrame(hands: Hand[], pad = 0.18) {
   const pts = hands.flat();
@@ -23,8 +27,15 @@ export function fitFrame(hands: Hand[], pad = 0.18) {
   return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, size: Math.max(size, 0.05) };
 }
 
-/** Draws MediaPipe hand landmarks as a stylised hand: palm, bones and joints. */
-export default function HandSkeleton({ hands, mirrored = true, className, title, frame, tone = "ink", strokeScale = 1 }: Props) {
+const meanZ = (h: Hand, idx: number[]) => idx.reduce((s, i) => s + (h[i][2] ?? 0), 0) / idx.length;
+
+/**
+ * Draws MediaPipe hand landmarks as a hand: a soft palm and one coloured,
+ * rounded stroke per finger. Fingers are drawn back to front using the
+ * landmark depth, each with a thin cut-out edge, so a folded finger reads
+ * as being in front of or behind its neighbour.
+ */
+export default function HandSkeleton({ hands, mirrored = true, className, title, frame, surface = "#ffffff", focus = null, strokeScale = 1, points = false }: Props) {
   const f = frame ?? fitFrame(hands);
   const S = 100;
   const tx = (x: number) => {
@@ -32,24 +43,62 @@ export default function HandSkeleton({ hands, mirrored = true, className, title,
     return mirrored ? S - v : v;
   };
   const ty = (y: number) => ((y - f.cy) / f.size) * S + S / 2;
-  const bone = tone === "ink" ? "#1c2566" : "#f4f5fa";
-  const palmFill = tone === "ink" ? "rgba(242,179,0,0.16)" : "rgba(242,179,0,0.22)";
-  const sw = 2.4 * strokeScale;
+
+  // Stroke width follows the size of the hand, measured in 3D (wrist to middle knuckle) so a
+  // hand seen edge-on doesn't get thinner fingers. Both hands of a sign share one width.
+  const reach = Math.max(0, ...hands.map((h) => Math.hypot(h[9][0] - h[0][0], h[9][1] - h[0][1], (h[9][2] ?? 0) - (h[0][2] ?? 0))));
+  const w = Math.min(Math.max((reach / f.size) * S * 0.17, 1.6), 7) * strokeScale;
+  const gap = Math.max(w * 0.3, 0.8);
+
+  // Farther hands first (larger z is farther from the camera).
+  const order = hands.map((h, k) => ({ h, k, z: meanZ(h, PALM) })).sort((a, b) => b.z - a.z);
 
   return (
     <svg viewBox={`0 0 ${S} ${S}`} className={className} role="img" aria-label={title ?? "Hand position"}>
       {title && <title>{title}</title>}
-      {hands.map((h, k) => (
-        <g key={k}>
-          <polygon points={PALM.map((i) => `${tx(h[i][0])},${ty(h[i][1])}`).join(" ")} fill={palmFill} stroke="none" />
-          {HAND_CONNECTIONS.map(([a, b], i) => (
-            <line key={i} x1={tx(h[a][0])} y1={ty(h[a][1])} x2={tx(h[b][0])} y2={ty(h[b][1])} stroke={bone} strokeWidth={sw} strokeLinecap="round" />
-          ))}
-          {h.map((p, i) => (
-            <circle key={i} cx={tx(p[0])} cy={ty(p[1])} r={(TIPS.has(i) ? 2.6 : i === 0 ? 2.4 : 1.7) * strokeScale} fill="#f2b300" stroke={bone} strokeWidth={0.6 * strokeScale} />
-          ))}
-        </g>
-      ))}
+      {order.map(({ h, k }) => {
+        const P = (i: number) => [tx(h[i][0]), ty(h[i][1])] as const;
+        const pts = (idx: number[]) => idx.map((i) => P(i).join(",")).join(" ");
+        const fingers = FINGER_STYLES.map((s, i) => ({ ...s, i, z: meanZ(h, s.chain) })).sort((a, b) => b.z - a.z);
+        return (
+          <g key={k} strokeLinecap="round" strokeLinejoin="round">
+            <polygon points={pts(PALM)} fill={surface} stroke={surface} strokeWidth={w * 1.1 + gap * 2} />
+            <polygon points={pts(PALM)} fill="#e1e4f1" stroke="#e1e4f1" strokeWidth={w * 1.1} />
+            {fingers.map((fg) => {
+              const dim = focus !== null && focus !== fg.i;
+              return (
+                <g key={fg.i} opacity={dim ? 0.22 : 1}>
+                  <polyline points={pts(fg.chain)} fill="none" stroke={surface} strokeWidth={w + gap * 2} />
+                  <polyline points={pts(fg.chain)} fill="none" stroke={fg.color} strokeWidth={w} />
+                  {fg.chain.slice(1, 3).map((j) => {
+                    const [x, y] = P(j);
+                    return <circle key={j} cx={x} cy={y} r={w * 0.13} fill="#ffffff" fillOpacity={0.7} />;
+                  })}
+                </g>
+              );
+            })}
+            {points &&
+              h.map((_, i) => {
+                const [x, y] = P(i);
+                return <circle key={`p${i}`} cx={x} cy={y} r={Math.max(w * 0.22, 1)} fill="#1c2566" stroke="#ffffff" strokeWidth={Math.max(w * 0.1, 0.4)} />;
+              })}
+          </g>
+        );
+      })}
     </svg>
+  );
+}
+
+/** Names each finger colour. Shown next to every large drawing, so colour is never the only cue. */
+export function FingerLegend({ className = "", focus = null }: { className?: string; focus?: number | null }) {
+  return (
+    <ul className={`flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-slate sm:gap-x-4 ${className}`} aria-label="Finger colours">
+      {FINGER_STYLES.map((s, i) => (
+        <li key={s.name} className={`flex items-center gap-1.5 transition-opacity ${focus !== null && focus !== i ? "opacity-40" : ""}`}>
+          <span className="h-1.5 w-4 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+          {s.name}
+        </li>
+      ))}
+    </ul>
   );
 }

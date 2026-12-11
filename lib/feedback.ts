@@ -1,7 +1,7 @@
 import { FINGER_NAMES, fingerCurls, orderHands, type Hand } from "./features";
 import type { CurlStats, SignInfo } from "./signs";
 
-export type Tip = { level: "good" | "tip" | "warn"; text: string; severity: number };
+export type Tip = { level: "good" | "tip" | "warn"; text: string; severity: number; /** 0 thumb .. 4 pinky, when the tip is about one finger. */ finger?: number };
 
 const fingerText = (i: number) => (i === 0 ? "thumb" : `${FINGER_NAMES[i]} finger`);
 
@@ -63,7 +63,7 @@ export function coach(sign: SignInfo, rawHands: Hand[], aspect: number): Tip[] {
         ? `straighten your ${fingerText(worst.finger)}`
         : `${worst.finger === 0 ? "bend" : "curl"} your ${fingerText(worst.finger)} more`;
       const text = who ? `${who}${action}.` : `${action[0].toUpperCase()}${action.slice(1)}.`;
-      tips.push({ level: "tip", text, severity: Math.min(worst.score, 4) + 2 });
+      tips.push({ level: "tip", text, severity: Math.min(worst.score, 4) + 2, finger: worst.finger });
     }
   }
 

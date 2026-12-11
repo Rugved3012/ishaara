@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { HAND_CONNECTIONS, type Hand } from "@/lib/features";
+import { PALM, type Hand } from "@/lib/features";
+import { FINGER_STYLES } from "@/lib/fingers";
 import { cameraErrorMessage, getLandmarker, toHands } from "@/lib/handTracker";
 
 type Status = "idle" | "starting" | "running" | "error";
@@ -89,7 +90,7 @@ export default function CameraStage({ onFrame, onStart, children, startLabel = "
             <button
               onClick={start}
               disabled={status === "starting"}
-              className="rounded-full bg-haldi px-6 py-2.5 font-display text-lg font-semibold text-neel transition hover:bg-[#ffc623] disabled:opacity-70"
+              className="rounded-full bg-paper px-6 py-2.5 font-display text-lg font-semibold text-neel transition hover:bg-white disabled:opacity-70"
             >
               {status === "starting" ? "Starting camera…" : status === "error" ? "Try again" : startLabel}
             </button>
@@ -110,22 +111,32 @@ function draw(canvas: HTMLCanvasElement | null, w: number, h: number, hands: Han
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.clearRect(0, 0, w, h);
-  const lw = Math.max(2, w / 220);
+  const lw = Math.max(3, w / 120);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const path = (hand: Hand, idx: number[], close = false) => {
+    ctx.beginPath();
+    idx.forEach((i, k) => (k === 0 ? ctx.moveTo(hand[i][0] * w, hand[i][1] * h) : ctx.lineTo(hand[i][0] * w, hand[i][1] * h)));
+    if (close) ctx.closePath();
+  };
   for (const hand of hands) {
-    ctx.strokeStyle = "rgba(244,245,250,0.92)";
-    ctx.lineWidth = lw;
-    ctx.lineCap = "round";
-    for (const [a, b] of HAND_CONNECTIONS) {
-      ctx.beginPath();
-      ctx.moveTo(hand[a][0] * w, hand[a][1] * h);
-      ctx.lineTo(hand[b][0] * w, hand[b][1] * h);
+    // Palm: a light veil so the fingers stand out against it.
+    path(hand, PALM, true);
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = lw * 0.6;
+    ctx.stroke();
+    // Fingers in the same colours as the drawings, back to front, with a dark edge so they read on any background.
+    const order = FINGER_STYLES.map((f) => ({ f, z: f.chain.reduce((s, i) => s + hand[i][2], 0) })).sort((a, b) => b.z - a.z);
+    for (const { f } of order) {
+      path(hand, f.chain);
+      ctx.strokeStyle = "rgba(12,16,48,0.6)";
+      ctx.lineWidth = lw * 2.2;
       ctx.stroke();
-    }
-    ctx.fillStyle = "#f2b300";
-    for (const p of hand) {
-      ctx.beginPath();
-      ctx.arc(p[0] * w, p[1] * h, lw * 1.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = f.color;
+      ctx.lineWidth = lw * 1.4;
+      ctx.stroke();
     }
   }
 }
@@ -133,8 +144,8 @@ function draw(canvas: HTMLCanvasElement | null, w: number, h: number, hands: Han
 function CameraGlyph() {
   return (
     <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-      <rect x="4" y="11" width="28" height="22" rx="6" fill="none" stroke="#f2b300" strokeWidth="3" />
-      <path d="M32 19 L40 14 V30 L32 25 Z" fill="#f2b300" />
+      <rect x="4" y="11" width="28" height="22" rx="6" fill="none" stroke="#f4f5fa" strokeOpacity="0.85" strokeWidth="3" />
+      <path d="M32 19 L40 14 V30 L32 25 Z" fill="#f4f5fa" fillOpacity="0.85" />
     </svg>
   );
 }

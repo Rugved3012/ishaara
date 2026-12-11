@@ -13,32 +13,32 @@ export default function Home() {
 
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 md:grid-cols-[1.05fr_1fr] md:pt-16">
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 md:grid-cols-[1fr_1fr] md:pt-20">
         <div>
-          <h1 className="text-4xl font-extrabold text-neel sm:text-5xl">
+          <h1 className="text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-neel sm:text-[3.6rem]">
             Learn Indian Sign Language with your webcam.
           </h1>
-          <p className="mt-5 max-w-[34rem] text-lg text-slate">
+          <p className="mt-6 max-w-[32rem] text-lg text-slate">
             Start with the ISL alphabet and numbers. Ishaara watches your hands, tells you which finger to fix, and can
             learn the way you sign.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/learn" className="rounded-full bg-neel px-6 py-3 font-display text-lg font-semibold text-paper hover:bg-neel-soft">
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/learn" className="rounded-full bg-neel px-7 py-3.5 font-display text-lg font-semibold text-paper shadow-[0_10px_24px_-12px_rgba(28,37,102,0.7)] hover:bg-neel-soft">
               Start learning
             </Link>
-            <Link href="/practice" className="rounded-full border-2 border-neel px-6 py-2.5 font-display text-lg font-semibold text-neel hover:bg-mist">
+            <Link href="/practice" className="rounded-full border border-neel/25 bg-white px-7 py-3.5 font-display text-lg font-semibold text-neel hover:border-neel">
               Practise with camera
             </Link>
           </div>
-          <p className="mt-5 text-sm text-slate">Free, no sign-up. Your camera stays on your device.</p>
+          <p className="mt-6 text-sm text-slate">Free, no sign-up. Your camera stays on your device.</p>
         </div>
         <HeroSpeller word={WORD} poses={poses} />
       </section>
 
-      <section className="border-y border-line bg-white/60">
-        <div className="mx-auto max-w-6xl px-5 py-14">
-          <h2 className="text-3xl font-bold">From first sign to spelling words</h2>
-          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+      <section className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="text-[2.2rem]">From first sign to spelling words</h2>
+          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
             <Step n={1} title="Learn the shape" href="/learn" link="Browse all 35 signs">
               Every ISL letter and number, drawn from real hands, with what each finger should do.
             </Step>
@@ -53,40 +53,49 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2">
-        <div className="rounded-[28px] border border-line bg-white p-7">
-          <h2 className="text-2xl font-bold">Trained on {METRICS.dataset.imagesWithHands.toLocaleString("en-IN")} ISL hand images</h2>
-          <p className="mt-3 text-slate">
-            We turned each photo into 21 points per hand and trained a small neural network on them. It runs in your
-            browser, so it works offline once loaded. See the accuracy, the mistakes it makes, and its limits.
-          </p>
-          <div className="mt-5 flex gap-3" aria-hidden="true">
-            {sample.map((s) => (
-              <div key={s.id} className="w-24 rounded-2xl bg-mist p-2">
-                <HandSkeleton hands={s.reference} className="h-auto w-full" />
-              </div>
-            ))}
+      <section className="bg-neel text-paper">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 md:grid-cols-[1fr_1.1fr]">
+          <div>
+            <h2 className="text-[2.2rem] text-paper">Trained on {METRICS.dataset.imagesWithHands.toLocaleString("en-IN")} ISL hand images</h2>
+            <p className="mt-4 max-w-[34rem] text-paper/80">
+              We turned each photo into 21 points per hand and trained a small neural network on them. It runs in your
+              browser, so it works offline once loaded. See the accuracy, the mistakes it makes, and its limits.
+            </p>
+            <Link href="/model" className="mt-6 inline-block font-semibold text-paper underline decoration-haldi decoration-2 underline-offset-4 hover:decoration-paper">
+              How the model works
+            </Link>
           </div>
-          <Link href="/model" className="mt-6 inline-block font-semibold underline decoration-haldi decoration-2 underline-offset-4 hover:decoration-neel">
-            How the model works
-          </Link>
+          <ul className="grid grid-cols-3 gap-3 sm:gap-4">
+            {sample.map((s) => (
+              <li key={s.id}>
+                <Link href={`/learn/${s.id}`} className="plate block rounded-2xl p-2 transition-transform hover:-translate-y-0.5 sm:p-3">
+                  <HandSkeleton hands={s.reference} className="aspect-square w-full" title={`Hand shape for ${s.id}`} />
+                  <span className="glyph block px-1 pb-1 text-3xl text-neel">{s.id}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="rounded-[28px] border border-line bg-white p-7">
-          <h2 className="text-2xl font-bold">Make it recognise your hands</h2>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-2 md:gap-0 md:divide-x md:divide-line">
+        <div className="md:pr-12">
+          <h2 className="text-2xl">Make it recognise your hands</h2>
           <p className="mt-3 text-slate">
             Everyone signs a little differently. Record a few seconds of each sign and Ishaara fine-tunes its last layer
             on your hand, right in the browser. You&apos;ll see the training happen and how much it improved.
           </p>
-          <Link href="/train" className="mt-6 inline-block font-semibold underline decoration-haldi decoration-2 underline-offset-4 hover:decoration-neel">
+          <Link href="/train" className="mt-5 inline-block font-semibold underline decoration-haldi decoration-2 underline-offset-4 hover:decoration-neel">
             Train on your hand
           </Link>
-          <hr className="my-7 border-line" />
-          <h2 className="text-2xl font-bold">Need to communicate right now?</h2>
+        </div>
+        <div className="md:pl-12">
+          <h2 className="text-2xl">Need to communicate right now?</h2>
           <p className="mt-3 text-slate">
             The help card shows phrases like &ldquo;I am deaf, please write it down&rdquo; in large English and Hindi text,
             and can read them aloud.
           </p>
-          <Link href="/help" className="mt-6 inline-block font-semibold text-sindoor underline decoration-2 underline-offset-4">
+          <Link href="/help" className="mt-5 inline-block font-semibold text-sindoor underline decoration-2 underline-offset-4">
             Open the help card
           </Link>
         </div>
@@ -99,11 +108,11 @@ export default function Home() {
 function Step({ n, title, children, href, link }: { n: number; title: string; children: React.ReactNode; href: string; link: string }) {
   return (
     <li className="flex gap-4">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-haldi font-display text-xl font-bold text-neel" aria-hidden="true">
+      <span className="glyph w-12 shrink-0 text-[3.2rem] text-neel/20" aria-hidden="true">
         {n}
       </span>
       <div>
-        <h3 className="text-xl font-bold">{title}</h3>
+        <h3 className="text-xl">{title}</h3>
         <p className="mt-1.5 text-slate">{children}</p>
         <Link href={href} className="mt-2 inline-block font-semibold underline decoration-haldi decoration-2 underline-offset-4 hover:decoration-neel">
           {link}

@@ -2,8 +2,9 @@
 
 /*
   Ishaara design tokens
-  Neel (indigo ink) for structure and text, Haldi (turmeric) for the hand itself,
-  on a cool paper background. Leaf and Sindoor carry right / try-again feedback.
+  Neel (indigo ink) for structure and text on a cool paper background.
+  Each finger has its own colour (lib/fingers.ts); Haldi (turmeric) is a small accent.
+  Leaf and Sindoor carry right / try-again feedback.
 */
 @theme {
   --color-paper: #f4f5fa;
@@ -19,7 +20,7 @@
   --color-sindoor: #c7362a;
   --color-sindoor-soft: #fbe5e2;
 
-  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-anek), system-ui, sans-serif;
   --font-sans: var(--font-mukta), system-ui, sans-serif;
 
   /* 1.25 type scale on a 17px base */
@@ -50,8 +51,32 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/* The sign itself, set like a type specimen: wide and heavy. */
+.glyph {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+}
+
+/* Where hands are drawn: white, with a faint dot grid like tracing paper. */
+.plate {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(28, 37, 102, 0.1) 1px, transparent 1.3px);
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+}
+
+.lift {
+  box-shadow:
+    0 1px 2px rgba(28, 37, 102, 0.06),
+    0 18px 40px -22px rgba(28, 37, 102, 0.35);
 }
 
 :focus-visible {
