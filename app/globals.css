@@ -64,6 +64,21 @@ h3 {
   transform: scaleX(-1);
 }
 
+/* Practise: the ring around the "next sign" countdown empties over its duration. */
+.countdown-ring {
+  animation-name: ring-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes ring-drain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: var(--ring);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
