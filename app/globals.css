@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+/*
+  Ishaara design tokens
+  Neel (indigo ink) for structure and text, Haldi (turmeric) for the hand itself,
+  on a cool paper background. Leaf and Sindoor carry right / try-again feedback.
+*/
+@theme {
+  --color-paper: #f4f5fa;
+  --color-mist: #e8eaf4;
+  --color-line: #d5d9e8;
+  --color-neel: #1c2566;
+  --color-neel-soft: #39438a;
+  --color-slate: #4b5272;
+  --color-haldi: #f2b300;
+  --color-haldi-soft: #fdf0c4;
+  --color-leaf: #0f7a56;
+  --color-leaf-soft: #dff2ea;
+  --color-sindoor: #c7362a;
+  --color-sindoor-soft: #fbe5e2;
+
+  --font-display: var(--font-baloo), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-mukta), system-ui, sans-serif;
+
+  /* 1.25 type scale on a 17px base */
+  --text-xs: 0.8rem;
+  --text-sm: 0.9rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-4xl: 3.052rem;
+  --text-5xl: 3.815rem;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-neel);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-haldi);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.mirror {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

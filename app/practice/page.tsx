@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { SIGNS } from "@/lib/signsData";
+import Practice from "./Practice";
+
+export const metadata: Metadata = {
+  title: "Practise with your camera",
+  description: "Sign ISL letters and numbers to your webcam and get finger-by-finger feedback.",
+};
+
+export default function PracticePage() {
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <h1 className="text-4xl font-extrabold">Practise</h1>
+      <p className="mt-3 max-w-[40rem] text-lg text-slate">
+        Make the sign and hold it steady. Signs you find hard come back sooner; signs you know wait longer.
+      </p>
+      <Suspense fallback={<div className="mt-[4.5rem] aspect-[4/3] w-full rounded-[28px] bg-mist lg:w-[57%]" />}>
+        <Practice signs={SIGNS} />
+      </Suspense>
+    </div>
+  );
+}
