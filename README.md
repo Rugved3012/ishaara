@@ -2,6 +2,8 @@
 
 Learn and practise Indian Sign Language (ISL) with your webcam.
 
+**Try it:** https://ishaara-amber.vercel.app
+
 Project 07/60 in the Nikita & Rugved series. [All our projects](https://nikita-rugved.vercel.app)
 
 Ishaara starts with the ISL fingerspelling alphabet (A to Z) and numbers 1 to 9. It watches your hands through

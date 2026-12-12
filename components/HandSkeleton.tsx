@@ -92,10 +92,10 @@ export default function HandSkeleton({ hands, mirrored = true, className, title,
 /** Names each finger colour. Shown next to every large drawing, so colour is never the only cue. */
 export function FingerLegend({ className = "", focus = null }: { className?: string; focus?: number | null }) {
   return (
-    <ul className={`flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-slate sm:gap-x-4 ${className}`} aria-label="Finger colours">
+    <ul className={`flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-slate min-[400px]:gap-x-3 sm:gap-x-4 sm:text-sm ${className}`} aria-label="Finger colours">
       {FINGER_STYLES.map((s, i) => (
-        <li key={s.name} className={`flex items-center gap-1.5 transition-opacity ${focus !== null && focus !== i ? "opacity-40" : ""}`}>
-          <span className="h-1.5 w-4 rounded-full" style={{ background: s.color }} aria-hidden="true" />
+        <li key={s.name} className={`flex items-center gap-1 transition-opacity sm:gap-1.5 ${focus !== null && focus !== i ? "opacity-40" : ""}`}>
+          <span className="h-1.5 w-3 rounded-full sm:w-4" style={{ background: s.color }} aria-hidden="true" />
           {s.name}
         </li>
       ))}

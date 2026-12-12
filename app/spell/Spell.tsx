@@ -109,25 +109,21 @@ export default function Spell() {
     [commit],
   );
 
+  // These keep the current letter locked: if your hand is still up when you press a button, the letter you're
+  // holding isn't typed again. Lower your hand for a moment to type it again.
   const addSpace = useCallback(() => {
     setSlots((prev) => (prev.length === 0 || prev[prev.length - 1].c === " " ? prev : [...prev, { c: " ", alts: [] }]));
-    st.current.locked = null;
   }, []);
   const removeLast = useCallback(() => {
     setSlots((prev) => prev.slice(0, -1));
-    st.current.locked = null;
   }, []);
-  const clearAll = () => {
-    setSlots([]);
-    st.current.locked = null;
-  };
+  const clearAll = () => setSlots([]);
   const pickSuggestion = (w: string) => {
     setSlots((prev) => {
       const start = prev.map((s) => s.c).lastIndexOf(" ") + 1;
       const word = w.split("").map((c) => ({ c, alts: [{ id: c, p: 1 }] }));
       return [...prev.slice(0, start), ...word, { c: " ", alts: [] }];
     });
-    st.current.locked = null;
   };
 
   const speak = () => {

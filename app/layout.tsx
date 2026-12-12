@@ -7,9 +7,17 @@ const anek = Anek_Latin({ variable: "--font-anek", subsets: ["latin"], axes: ["w
 const mukta = Mukta({ variable: "--font-mukta", subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ishaara-amber.vercel.app"),
   title: { default: "Ishaara: learn Indian Sign Language with your webcam", template: "%s | Ishaara" },
   description:
     "Learn the Indian Sign Language alphabet and numbers, practise with live finger-by-finger feedback from your webcam, and spell words out loud. Everything runs on your device.",
+  applicationName: "Ishaara",
+  openGraph: {
+    type: "website",
+    siteName: "Ishaara",
+    locale: "en_IN",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#1c2566" };

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import HandSkeleton, { FingerLegend } from "@/components/HandSkeleton";
 import { FINGER_STYLES, fingerState } from "@/lib/fingers";
 import { SIGNS, getSign } from "@/lib/signsData";
@@ -11,14 +11,19 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/learn/[sign]">): Promise<Metadata> {
   const { sign } = await props.params;
-  const s = getSign(sign);
-  return { title: s ? `ISL ${s.kind === "number" ? "number" : "letter"} ${s.id}` : "Sign" };
+  const s = getSign(sign) ?? getSign(sign.toUpperCase());
+  return { title: s ? `ISL ${s.kind === "number" ? "number" : "letter"} ${s.id}` : "Page not found" };
 }
 
 export default async function SignPage(props: PageProps<"/learn/[sign]">) {
   const { sign } = await props.params;
   const s = getSign(sign);
-  if (!s) notFound();
+  if (!s) {
+    // Typed links like /learn/a go to the sign's page.
+    const upper = getSign(sign.toUpperCase());
+    if (upper) permanentRedirect(`/learn/${upper.id}`);
+    notFound();
+  }
   const i = SIGNS.indexOf(s);
   const prev = SIGNS[(i - 1 + SIGNS.length) % SIGNS.length];
   const next = SIGNS[(i + 1) % SIGNS.length];

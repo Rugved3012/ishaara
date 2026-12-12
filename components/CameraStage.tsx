@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PALM, type Hand } from "@/lib/features";
 import { FINGER_STYLES } from "@/lib/fingers";
-import { cameraErrorMessage, getLandmarker, toHands } from "@/lib/handTracker";
+import { cameraErrorMessage, getLandmarker, toHands, TrackerLoadError } from "@/lib/handTracker";
 
 type Status = "idle" | "starting" | "running" | "error";
 
@@ -36,21 +36,41 @@ export default function CameraStage({ onFrame, onStart, children, startLabel = "
     streamRef.current = null;
   }, []);
 
-  useEffect(() => stop, [stop]);
+  // Set while the component is on the page, so a camera that opens after you've left is shut straight away.
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stop();
+    };
+  }, [stop]);
 
   const start = useCallback(async () => {
     onStart?.();
     setStatus("starting");
     setError("");
+    let camera: Promise<MediaStream> | null = null;
     try {
+      camera = navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }, audio: false });
       const [stream, landmarker] = await Promise.all([
-        navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }, audio: false }),
-        getLandmarker(),
+        camera,
+        getLandmarker().catch(() => {
+          throw new TrackerLoadError();
+        }),
       ]);
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       const video = videoRef.current!;
       video.srcObject = stream;
       await video.play();
+      if (!mountedRef.current) {
+        stop();
+        return;
+      }
       setStatus("running");
 
       let lastTs = -1;
@@ -69,6 +89,9 @@ export default function CameraStage({ onFrame, onStart, children, startLabel = "
       loop();
     } catch (e) {
       stop();
+      // The camera can open even when the hand tracker fails to load: switch it off again.
+      camera?.then((s) => s.getTracks().forEach((t) => t.stop()), () => {});
+      if (!mountedRef.current) return;
       setStatus("error");
       setError(cameraErrorMessage(e));
     }
