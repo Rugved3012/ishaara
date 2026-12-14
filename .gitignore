@@ -48,3 +48,7 @@ __pycache__/
 # training intermediates (large; rebuild with training/extract_landmarks.py)
 *.npz
 *.parquet
+
+# written by next dev for coding agents; not part of the project
+AGENTS.md
+CLAUDE.md
